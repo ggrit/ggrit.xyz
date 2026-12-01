@@ -1,9 +1,9 @@
-export const SITE_TITLE = 'Duoism';
+export const SITE_TITLE = 'GGRIT';
 export const SITE_DESCRIPTION =
-  'A bilingual, dual-tone Astro theme for notes, essays, and research.';
+  'Independent security research, projects, tools, and technical knowledge by Giovanni Gritti.';
 export const SITE_DESCRIPTION_ZH =
-  '一款支持中英双语、自动抖动图像与数学排版的极简 Astro 笔记主题。';
-export const SITE_URL =
+  '一个关于网络安全研究、项目、工具和技术知识的个人网站。';
+export const SITE_URL = 'https://ggrit.xyz';
   process.env.SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
