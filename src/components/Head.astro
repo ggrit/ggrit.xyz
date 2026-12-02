@@ -10,7 +10,14 @@ export interface Props {
   image?: string;
 }
 
-const { title = SITE_TITLE, titleZh, titleEn, description = SITE_DESCRIPTION, image } = Astro.props;
+const {
+  title = SITE_TITLE,
+  titleEn,
+  description = SITE_DESCRIPTION,
+  image,
+} = Astro.props;
+
+const pageTitle = titleEn ?? title;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -19,42 +26,64 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 
+  <!-- Language -->
+  <meta http-equiv="content-language" content="en" />
+
   <!-- Favicons -->
   <link rel="icon" type="image/png" href="/favicon.png" />
 
   <!-- Fonts -->
-  <link rel="preload" href="/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans-sc@1.1.0/fonts/split/woff2/hinted/IBMPlexSansSC-Regular.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ibm/plex-sans-sc@1.1.0/fonts/split/woff2/hinted/IBMPlexSansSC-Bold.css" />
+  <link
+    rel="preload"
+    href="/fonts/IBMPlexMono-Regular.woff2"
+    as="font"
+    type="font/woff2"
+    crossorigin
+  />
 
   <!-- Primary Meta Tags -->
-  <title data-title-zh={titleZh} data-title-en={titleEn}>{title}</title>
+  <title>{pageTitle}</title>
+
   <script is:inline>
     (() => {
-      const readLang = () => {
-        try {
-          return localStorage.getItem('lang') === 'en' ? 'en' : 'zh';
-        } catch {
-          return 'zh';
-        }
+      // GGRIT uses English as its only language.
+      const applyLanguage = () => {
+        document.documentElement.dataset.lang = 'en';
+        document.documentElement.lang = 'en';
       };
 
+      // Read stored theme preference.
       const readStoredTheme = () => {
         try {
           const saved = localStorage.getItem('theme');
-          return saved === 'light' || saved === 'dark' ? saved : null;
+
+          return saved === 'light' || saved === 'dark'
+            ? saved
+            : null;
         } catch {
           return null;
         }
       };
 
-      const colorSchemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
-      const getSystemTheme = () => (colorSchemeQuery?.matches ? 'dark' : 'light');
-      const resolveTheme = () => readStoredTheme() ?? getSystemTheme();
+      // Detect system theme.
+      const colorSchemeQuery = window.matchMedia?.(
+        '(prefers-color-scheme: dark)'
+      );
 
+      const getSystemTheme = () =>
+        colorSchemeQuery?.matches ? 'dark' : 'light';
+
+      const resolveTheme = () =>
+        readStoredTheme() ?? getSystemTheme();
+
+      // Synchronize theme-dependent picture sources.
       const syncPictureSources = (theme, root = document) => {
-        if (!root || typeof root.querySelectorAll !== 'function') return;
+        if (!root || typeof root.querySelectorAll !== 'function') {
+          return;
+        }
+
         const media = theme === 'dark' ? 'all' : 'not all';
+
         const sources = root.matches?.('picture > source')
           ? [root]
           : root.querySelectorAll('picture > source');
@@ -62,9 +91,12 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         sources.forEach((source) => {
           if (
             source.dataset.themeManaged === '1' ||
-            /prefers-color-scheme/i.test(source.getAttribute('media') || '')
+            /prefers-color-scheme/i.test(
+              source.getAttribute('media') || ''
+            )
           ) {
             source.dataset.themeManaged = '1';
+
             if (source.getAttribute('media') !== media) {
               source.setAttribute('media', media);
             }
@@ -72,40 +104,36 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         });
       };
 
-      const applyLang = (lang, emit = false) => {
-        const prev = document.documentElement.dataset.lang;
-        document.documentElement.dataset.lang = lang;
-        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
-
-        const titleEl = document.querySelector('title');
-        if (titleEl) {
-          const nextTitle = lang === 'en' ? titleEl.dataset.titleEn : titleEl.dataset.titleZh;
-          if (nextTitle) {
-            document.title = nextTitle;
-          }
-        }
-
-        if (emit && prev !== lang) {
-          window.dispatchEvent(new CustomEvent('langchange', { detail: { lang } }));
-        }
-      };
-
+      // Apply theme.
       const applyTheme = (theme, emit = false) => {
-        const prev = document.documentElement.dataset.theme;
+        const previous =
+          document.documentElement.dataset.theme;
+
         document.documentElement.dataset.theme = theme;
+
         syncPictureSources(theme);
 
-        if (emit && prev !== theme) {
-          window.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
+        if (emit && previous !== theme) {
+          window.dispatchEvent(
+            new CustomEvent('themechange', {
+              detail: { theme },
+            })
+          );
         }
       };
 
-      applyLang(readLang());
+      // Initialize language and theme.
+      applyLanguage();
       applyTheme(resolveTheme());
 
+      // Observe dynamically added picture elements.
       if (typeof MutationObserver !== 'undefined') {
         const observer = new MutationObserver((mutations) => {
-          const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+          const theme =
+            document.documentElement.dataset.theme === 'dark'
+              ? 'dark'
+              : 'light';
+
           for (const mutation of mutations) {
             for (const node of mutation.addedNodes) {
               if (node.nodeType === 1) {
@@ -114,53 +142,59 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
             }
           }
         });
-        observer.observe(document.documentElement, { childList: true, subtree: true });
-        document.addEventListener('DOMContentLoaded', () => {
-          syncPictureSources(resolveTheme());
-          observer.disconnect();
-        }, { once: true });
+
+        observer.observe(document.documentElement, {
+          childList: true,
+          subtree: true,
+        });
+
+        document.addEventListener(
+          'DOMContentLoaded',
+          () => {
+            syncPictureSources(resolveTheme());
+            observer.disconnect();
+          },
+          { once: true }
+        );
       }
 
+      // Follow system theme when no preference is saved.
       colorSchemeQuery?.addEventListener('change', (event) => {
         if (!readStoredTheme()) {
           applyTheme(event.matches ? 'dark' : 'light', true);
         }
       });
 
+      // Restore language and theme when navigating back.
       window.addEventListener('pageshow', () => {
-        applyLang(readLang(), true);
+        applyLanguage();
         applyTheme(resolveTheme(), true);
       });
 
+      // Synchronize theme changes across browser tabs.
       window.addEventListener('storage', (event) => {
-        if (event.key === 'lang') {
-          applyLang(event.newValue === 'en' ? 'en' : 'zh', true);
-        } else if (event.key === 'theme') {
+        if (event.key === 'theme') {
           const next =
-            event.newValue === 'light' || event.newValue === 'dark'
+            event.newValue === 'light' ||
+            event.newValue === 'dark'
               ? event.newValue
               : getSystemTheme();
+
           applyTheme(next, true);
         }
       });
 
-      window.addEventListener('langchange', (event) => {
-        const lang = event.detail?.lang === 'en' ? 'en' : 'zh';
-        const titleEl = document.querySelector('title');
-        if (titleEl) {
-          const nextTitle = lang === 'en' ? titleEl.dataset.titleEn : titleEl.dataset.titleZh;
-          if (nextTitle) {
-            document.title = nextTitle;
-          }
-        }
-      });
-
+      // Synchronize picture sources after theme changes.
       window.addEventListener('themechange', (event) => {
-        const theme = event.detail?.theme === 'dark' ? 'dark' : 'light';
+        const theme =
+          event.detail?.theme === 'dark' ? 'dark' : 'light';
+
         syncPictureSources(theme);
       });
     })();
   </script>
+
+  <!-- SEO -->
   <meta name="description" content={description} />
   <link rel="canonical" href={canonicalURL} />
 
@@ -168,15 +202,29 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <link rel="sitemap" href="/sitemap-index.xml" />
 
   <!-- RSS -->
-  <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
+  <link
+    rel="alternate"
+    type="application/rss+xml"
+    title={SITE_TITLE}
+    href="/rss.xml"
+  />
 
-  <!-- Open Graph / Facebook -->
+  <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content={canonicalURL} />
-  <meta property="og:title" content={title} />
+  <meta property="og:title" content={pageTitle} />
   <meta property="og:description" content={description} />
-  {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
 
-  <!-- Twitter, falls back to Open Graph for the rest -->
-  <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+  {image && (
+    <meta
+      property="og:image"
+      content={new URL(image, Astro.site)}
+    />
+  )}
+
+  <!-- Twitter -->
+  <meta
+    name="twitter:card"
+    content={image ? 'summary_large_image' : 'summary'}
+  />
 </head>
