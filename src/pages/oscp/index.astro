@@ -28,13 +28,20 @@ const description =
   ) : (
     <>
       <OscpTree nodes={topLevelNotes} />
+      <p class='toggle-all'>
+        <button type='button' data-oscp-toggle='open'>Expand all</button>
+        <span aria-hidden='true'> / </span>
+        <button type='button' data-oscp-toggle='close'>Collapse all</button>
+      </p>
       {sections.map((section) => (
-        <section>
-          <h2>
-            {section.note ? <a href={`/oscp/${section.note.id}/`}>{section.name}</a> : section.name}
-          </h2>
+        <details class='section'>
+          <summary>
+            <h2>
+              {section.note ? <a href={`/oscp/${section.note.id}/`}>{section.name}</a> : section.name}
+            </h2>
+          </summary>
           <OscpTree nodes={section.children} />
-        </section>
+        </details>
       ))}
     </>
   )}
@@ -45,16 +52,71 @@ const description =
     margin-block-end: 2em;
   }
 
-  section {
-    margin-block-start: 2em;
+  .toggle-all {
+    margin-block: 2em 0;
+    color: var(--theme-sub-text);
+  }
+
+  .toggle-all button {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--theme-sub-text);
+    text-decoration: underline;
+    text-decoration-color: var(--theme-link-underline);
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--theme-text);
+    }
+  }
+
+  .section {
+    margin-block-start: 1.25em;
+  }
+
+  .section > summary {
+    display: flex;
+    align-items: baseline;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      content: '▸';
+      width: 2ch;
+      flex-shrink: 0;
+      color: var(--theme-sub-text);
+    }
+  }
+
+  .section[open] > summary::before {
+    content: '▾';
   }
 
   h2 {
-    margin-block-end: 0.5em;
+    margin: 0;
     font-size: 1em;
   }
 
-  section > :global(ul) {
-    padding-inline-start: 0;
+  .section > :global(ul) {
+    margin-block-start: 0.5em;
   }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-oscp-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const open = button.dataset.oscpToggle === 'open';
+      document.querySelectorAll('main details').forEach((details) => {
+        (details as HTMLDetailsElement).open = open;
+      });
+    });
+  });
+</script>
