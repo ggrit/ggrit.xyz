@@ -11,12 +11,20 @@ const { nodes } = Astro.props;
 <ul>
   {nodes.map((node) => (
     <li>
-      {node.note ? (
-        <a href={`/oscp/${node.note.id}/`}>{node.name}</a>
+      {node.children.length > 0 ? (
+        <details>
+          <summary>
+            {node.note ? (
+              <a href={`/oscp/${node.note.id}/`}>{node.name}</a>
+            ) : (
+              <span class='folder'>{node.name}</span>
+            )}
+          </summary>
+          <Astro.self nodes={node.children} />
+        </details>
       ) : (
-        <span class='folder'>{node.name}</span>
+        node.note && <a href={`/oscp/${node.note.id}/`}>{node.name}</a>
       )}
-      {node.children.length > 0 && <Astro.self nodes={node.children} />}
     </li>
   ))}
 </ul>
@@ -31,9 +39,30 @@ const { nodes } = Astro.props;
     hyphens: manual;
   }
 
-  ul ul {
+  details > ul {
     margin-block-start: 0.35em;
     border-inline-start: 1px solid var(--theme-code-block);
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+    margin-inline-start: -2ch;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::before {
+    content: '▸';
+    display: inline-block;
+    width: 2ch;
+    color: var(--theme-sub-text);
+  }
+
+  details[open] > summary::before {
+    content: '▾';
   }
 
   .folder {
