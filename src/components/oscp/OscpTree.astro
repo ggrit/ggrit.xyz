@@ -3,27 +3,36 @@ import type { OscpTreeNode } from '@/lib/oscp-collection';
 
 export interface Props {
   nodes: OscpTreeNode[];
+  /** Id of the note being viewed: its folders start open and its link is highlighted. */
+  currentId?: string;
 }
 
-const { nodes } = Astro.props;
+const { nodes, currentId } = Astro.props;
+
+const contains = (node: OscpTreeNode): boolean =>
+  node.note?.id === currentId || node.children.some(contains);
+const linkAttrs = (id: string) =>
+  id === currentId ? { 'aria-current': 'page' as const } : {};
 ---
 
 <ul>
   {nodes.map((node) => (
     <li>
       {node.children.length > 0 ? (
-        <details>
+        <details open={currentId !== undefined && contains(node)}>
           <summary>
             {node.note ? (
-              <a href={`/oscp/${node.note.id}/`}>{node.name}</a>
+              <a href={`/oscp/${node.note.id}/`} {...linkAttrs(node.note.id)}>{node.name}</a>
             ) : (
               <span class='folder'>{node.name}</span>
             )}
           </summary>
-          <Astro.self nodes={node.children} />
+          <Astro.self nodes={node.children} {currentId} />
         </details>
       ) : (
-        node.note && <a href={`/oscp/${node.note.id}/`}>{node.name}</a>
+        node.note && (
+          <a href={`/oscp/${node.note.id}/`} {...linkAttrs(node.note.id)}>{node.name}</a>
+        )
       )}
     </li>
   ))}
@@ -63,6 +72,11 @@ const { nodes } = Astro.props;
 
   details[open] > summary::before {
     content: '▾';
+  }
+
+  a[aria-current='page'] {
+    font-weight: 700;
+    text-decoration-thickness: 2px;
   }
 
   .folder {

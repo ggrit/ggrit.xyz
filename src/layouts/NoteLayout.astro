@@ -37,6 +37,8 @@ const {
 <BaseLayout headProps={{ title, titleZh, titleEn, description, image }}>
   <NoteHeader {title} {titleZh} {titleEn} {pubDate} {updatedDate} />
 
+  <slot name='aside' />
+
   <TableOfContents {headings} {headingsZh} {headingsEn} />
 
   <article>
