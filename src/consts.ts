@@ -32,4 +32,9 @@ export const OSCP_SECTION_ORDER: string[] = [
   'Post-exploitation',
   'Lateral Movement',
   'Active Directory',
+  'Proving Grounds',
 ];
+
+// Publish the "Proving Grounds" folder of the OSCP vault. Off until OffSec confirms
+// that publishing these writeups is allowed. Course Challenge Labs are never published.
+export const OSCP_PUBLISH_PROVING_GROUNDS = false;

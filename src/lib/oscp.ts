@@ -3,6 +3,7 @@
 // GitHub workflow and `pnpm oscp:sync`); it is not committed to this repo.
 import { existsSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
+import { OSCP_PUBLISH_PROVING_GROUNDS } from '../consts';
 
 export const OSCP_DIR = 'vendor/oscp';
 export const OSCP_BASE_URL = '/oscp';
@@ -10,8 +11,15 @@ export const OSCP_BASE_URL = '/oscp';
 // Files of the vault that are not notes for the site.
 export const OSCP_EXCLUDED = ['README.md'];
 
-// Obsidian links are written relative to the author's vault root.
-const VAULT_PREFIX = /^OSCP\/TTP\//;
+// Top-level folders (names without emoji) kept off the site. Course Challenge Labs are
+// never published; Proving Grounds only when OSCP_PUBLISH_PROVING_GROUNDS is true.
+const HIDDEN_SECTIONS = new Set(
+  ['challange labs', 'challenge labs', ...(OSCP_PUBLISH_PROVING_GROUNDS ? [] : ['proving grounds'])],
+);
+
+// Obsidian links are written relative to the author's vault ("OSCP/TTP/...",
+// "OSCP/Proving Grounds/..."); the repository root is the "OSCP" folder.
+const VAULT_PREFIX = /^OSCP\/(TTP\/)?/;
 
 /** "🗄️ Active Directory" → "Active Directory" */
 export function stripEmoji(name: string): string {
@@ -59,13 +67,34 @@ export function oscpTitleFromPath(relPath: string): string {
   return name;
 }
 
+export function isPublishedPath(relPath: string): boolean {
+  if (OSCP_EXCLUDED.includes(relPath)) return false;
+  const top = relPath.split('/')[0];
+  return !HIDDEN_SECTIONS.has(stripEmoji(top).toLowerCase());
+}
+
+/** Glob patterns for the content loader: every published Markdown file of the vault. */
+export function oscpGlobPatterns(root = OSCP_DIR): string[] {
+  const hidden = existsSync(root)
+    ? readdirSync(root, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && !isPublishedPath(entry.name))
+        .map((entry) => `!${entry.name}/**`)
+    : [];
+  return ['**/*.md', ...OSCP_EXCLUDED.map((file) => `!${file}`), ...hidden];
+}
+
+/** Path key used to match links: emoji stripped, lower case. */
+function linkKey(path: string): string {
+  return path.split('/').map(stripEmoji).join('/').toLowerCase();
+}
+
 function listMarkdown(dir: string, prefix = ''): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(join(dir, prefix), { withFileTypes: true })) {
     if (entry.name.startsWith('.')) continue;
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.isDirectory()) out.push(...listMarkdown(dir, rel));
-    else if (entry.name.endsWith('.md') && !OSCP_EXCLUDED.includes(rel)) out.push(rel);
+    else if (entry.name.endsWith('.md') && isPublishedPath(rel)) out.push(rel);
   }
   return out;
 }
@@ -85,8 +114,8 @@ function getLinkIndex(root = OSCP_DIR): LinkIndex {
   for (const rel of files) {
     const id = oscpIdFromPath(rel);
     const key = rel.replace(/\.md$/i, '');
-    byPath.set(key.toLowerCase(), id);
-    const name = posix.basename(key).toLowerCase();
+    byPath.set(linkKey(key), id);
+    const name = stripEmoji(posix.basename(key)).toLowerCase();
     byName.set(name, [...(byName.get(name) ?? []), id]);
   }
   cachedIndex = { byPath, byName };
@@ -105,12 +134,12 @@ export function resolveOscpLink(target: string, fromId?: string): string | null 
 
   if (!path) return fromId && anchor ? `#${slugifyHeading(anchor)}` : null;
 
-  const direct = byPath.get(path.toLowerCase());
+  const direct = byPath.get(linkKey(path));
   if (direct) return oscpUrl(direct, anchor);
 
   // Obsidian shortest-path links: match on the file name, preferring a
   // candidate that shares the most leading path with the current note.
-  const candidates = byName.get(posix.basename(path).toLowerCase()) ?? [];
+  const candidates = byName.get(stripEmoji(posix.basename(path)).toLowerCase()) ?? [];
   if (candidates.length === 0) return null;
   const best = [...candidates].sort((a, b) => sharedPrefix(b, fromId) - sharedPrefix(a, fromId))[0];
   return oscpUrl(best, anchor);
