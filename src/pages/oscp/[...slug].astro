@@ -1,22 +1,31 @@
 ---
 import { render } from 'astro:content';
 import NoteLayout from '@/layouts/NoteLayout.astro';
-import { getOscpNotes, oscpBreadcrumbs, type OscpNote } from '@/lib/oscp-collection';
+import OscpSidebar from '@/components/oscp/OscpSidebar.astro';
+import {
+  buildOscpTree,
+  getOscpNotes,
+  oscpBreadcrumbs,
+  type OscpNote,
+  type OscpTreeNode,
+} from '@/lib/oscp-collection';
 
 export async function getStaticPaths() {
   const notes = await getOscpNotes();
+  const tree = buildOscpTree(notes);
   return notes.map((note) => ({
     params: { slug: note.id },
-    props: { note, breadcrumbs: oscpBreadcrumbs(note, notes) },
+    props: { note, tree, breadcrumbs: oscpBreadcrumbs(note, notes) },
   }));
 }
 
 interface Props {
   note: OscpNote;
+  tree: OscpTreeNode;
   breadcrumbs: { label: string; href?: string }[];
 }
 
-const { note, breadcrumbs } = Astro.props;
+const { note, tree, breadcrumbs } = Astro.props;
 const { Content, headings } = await render(note.entry);
 ---
 
@@ -30,6 +39,7 @@ const { Content, headings } = await render(note.entry);
       </>
     ))}
   </nav>
+  <OscpSidebar slot='aside' {tree} currentId={note.id} />
   <Content />
 </NoteLayout>
 

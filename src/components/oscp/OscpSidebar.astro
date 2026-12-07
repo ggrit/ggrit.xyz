@@ -1,0 +1,108 @@
+---
+import OscpTree from '@/components/oscp/OscpTree.astro';
+import type { OscpTreeNode } from '@/lib/oscp-collection';
+
+export interface Props {
+  tree: OscpTreeNode;
+  currentId: string;
+}
+
+const { tree, currentId } = Astro.props;
+---
+
+<aside class='oscp-sidebar' aria-label='OSCP sections'>
+  <h2 class='sidebar-title'><a href='/oscp/'>OSCP</a></h2>
+  <nav class='sidebar-nav'>
+    <OscpTree nodes={tree.children} {currentId} />
+  </nav>
+</aside>
+
+<details class='oscp-sections-mobile'>
+  <summary>OSCP sections</summary>
+  <OscpTree nodes={tree.children} {currentId} />
+</details>
+
+<style>
+  .oscp-sidebar {
+    display: none;
+  }
+
+  .oscp-sections-mobile {
+    margin-block-end: 2em;
+    color: var(--theme-sub-text);
+
+    & > summary {
+      cursor: pointer;
+    }
+
+    & > :global(ul) {
+      margin-block-start: 0.75em;
+      color: var(--theme-text);
+    }
+  }
+
+  @media (width >= 1200px) {
+    /* Room for the sidebar on the left and the table of contents on the right */
+    :global(body:has(.oscp-sidebar)) {
+      max-width: none;
+      padding-inline: calc(var(--oscp-sidebar-width) + 2 * var(--oscp-sidebar-gap)) calc(17em + 2 * var(--oscp-sidebar-gap));
+    }
+
+    :global(body:has(.oscp-sidebar) > *) {
+      max-width: 60em;
+    }
+
+    .oscp-sidebar {
+      position: fixed;
+      top: 7em;
+      left: var(--oscp-sidebar-gap);
+      z-index: 10;
+
+      display: flex;
+      flex-direction: column;
+      width: var(--oscp-sidebar-width);
+      max-height: calc(100vh - 10em);
+      max-height: calc(100dvh - 10em);
+    }
+
+    .oscp-sections-mobile {
+      display: none;
+    }
+  }
+
+  :global(:root) {
+    --oscp-sidebar-width: 18em;
+    --oscp-sidebar-gap: clamp(2.5em, 4vw, 5em);
+  }
+
+  @media print {
+    .oscp-sidebar,
+    .oscp-sections-mobile {
+      display: none;
+    }
+  }
+
+  .sidebar-title {
+    flex-shrink: 0;
+    margin-bottom: 0.75em;
+    font-size: 0.85em;
+    font-weight: 400;
+
+    & a {
+      color: var(--theme-sub-text);
+    }
+  }
+
+  .sidebar-nav {
+    overflow-y: auto;
+    padding-inline: 3px;
+    margin-inline: -3px;
+    font-size: 0.85em;
+    scrollbar-width: thin;
+    scrollbar-color: var(--theme-code-block) transparent;
+
+    & > :global(ul) {
+      padding-inline-start: 2ch;
+    }
+  }
+</style>
