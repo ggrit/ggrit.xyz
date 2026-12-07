@@ -1,0 +1,42 @@
+---
+import type { OscpTreeNode } from '@/lib/oscp-collection';
+
+export interface Props {
+  nodes: OscpTreeNode[];
+}
+
+const { nodes } = Astro.props;
+---
+
+<ul>
+  {nodes.map((node) => (
+    <li>
+      {node.note ? (
+        <a href={`/oscp/${node.note.id}/`}>{node.name}</a>
+      ) : (
+        <span class='folder'>{node.name}</span>
+      )}
+      {node.children.length > 0 && <Astro.self nodes={node.children} />}
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    gap: 0.35em;
+    margin: 0;
+    padding-inline-start: 2ch;
+    list-style: none;
+    hyphens: manual;
+  }
+
+  ul ul {
+    margin-block-start: 0.35em;
+    border-inline-start: 1px solid var(--theme-code-block);
+  }
+
+  .folder {
+    color: var(--theme-sub-text);
+  }
+</style>

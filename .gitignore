@@ -32,3 +32,6 @@ public/_dithered/
 # astro and vercel
 .astro/
 .vercel/
+
+# OSCP vault, checked out at build time (pnpm oscp:sync)
+vendor/oscp/

@@ -18,6 +18,7 @@ export const PORTRAIT: { light: string; dark?: string } | undefined = {
 };
 
 export const LINKS: { label: string; labelZh?: string; href: string }[] = [
+  { label: 'OSCP', href: '/oscp/' },
   { label: 'GitHub', href: 'https://github.com/ggrit' },
   { label: 'Links', labelZh: '友链', href: '/links/' },
 ];

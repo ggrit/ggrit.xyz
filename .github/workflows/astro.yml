@@ -6,6 +6,12 @@ on:
     branches:
       - main
   workflow_dispatch:
+  # Rebuild when the OSCP vault changes (sent by github.com/ggrit/OSCP)
+  repository_dispatch:
+    types: [oscp-updated]
+  # Safety net: pick up OSCP changes at least once a day
+  schedule:
+    - cron: '17 4 * * *'
 
 permissions:
   contents: read
@@ -22,6 +28,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Checkout OSCP notes
+        uses: actions/checkout@v7
+        with:
+          repository: ggrit/OSCP
+          path: vendor/oscp
 
       - name: Install and build Astro
         uses: withastro/action@v6.1.4

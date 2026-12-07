@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { OSCP_DIR, OSCP_EXCLUDED, oscpIdFromPath } from './lib/oscp';
 
 // A `slug` in frontmatter overrides the entry id, which is the note's URL
 const notes = defineCollection({
@@ -23,4 +24,18 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { notes };
+// OSCP knowledge base, pulled from github.com/ggrit/OSCP at build time.
+// Notes have no required frontmatter: titles come from the file names.
+const oscp = defineCollection({
+  loader: glob({
+    base: `./${OSCP_DIR}`,
+    pattern: ['**/*.md', ...OSCP_EXCLUDED.map((file) => `!${file}`)],
+    generateId: ({ entry }) => oscpIdFromPath(entry),
+  }),
+  schema: z.object({
+    aliases: z.union([z.array(z.coerce.string()), z.coerce.string()]).optional(),
+    tags: z.union([z.array(z.coerce.string()), z.coerce.string()]).optional(),
+  }),
+});
+
+export const collections = { notes, oscp };
