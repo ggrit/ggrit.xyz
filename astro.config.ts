@@ -11,6 +11,7 @@ import rehypeMathjax from 'rehype-mathjax';
 
 import { SITE_URL } from './src/consts';
 import { remarkDitherImages } from './src/lib/remark-dither-images';
+import { remarkOscp } from './src/lib/remark-oscp';
 
 function syncDitheredAssets(): AstroIntegration {
   return {
@@ -35,7 +36,7 @@ export default defineConfig({
   site: SITE_URL,
   integrations: [sitemap(), mdx(), syncDitheredAssets()],
   markdown: {
-    remarkPlugins: [remarkMath, remarkDitherImages],
+    remarkPlugins: [remarkOscp, remarkMath, remarkDitherImages],
     rehypePlugins: [rehypeMathjax],
     shikiConfig: { theme: 'css-variables' },
   },

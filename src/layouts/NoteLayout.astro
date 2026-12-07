@@ -8,7 +8,9 @@ import NoteNav from '@/components/NoteNav.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 
 export interface Props {
-  frontmatter: CollectionEntry<'notes'>['data'];
+  frontmatter: Pick<CollectionEntry<'notes'>['data'], 'title' | 'description' | 'updatedDate'> & {
+    pubDate?: Date;
+  };
   titleZh?: string;
   titleEn?: string;
   image?: string;

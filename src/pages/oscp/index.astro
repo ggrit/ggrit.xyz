@@ -1,0 +1,60 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import NoteHeader from '@/components/NoteHeader.astro';
+import OscpTree from '@/components/oscp/OscpTree.astro';
+import { buildOscpTree, getOscpNotes } from '@/lib/oscp-collection';
+
+const notes = await getOscpNotes();
+const tree = buildOscpTree(notes);
+const topLevelNotes = tree.children.filter((node) => node.children.length === 0);
+const sections = tree.children.filter((node) => node.children.length > 0);
+
+const title = 'OSCP: Tactics, Techniques & Procedures';
+const description =
+  'A practical knowledge base of penetration testing techniques, methodologies and procedures, focused on OSCP+ preparation.';
+---
+
+<BaseLayout headProps={{ title, description, image: '/og/oscp.png' }}>
+  <NoteHeader {title} />
+
+  <p class='intro'>
+    {description} Start from the section index that matches what you are looking at, or open the
+    exam playbook for a compact operational reference. Source:{' '}
+    <a href='https://github.com/ggrit/OSCP' target='_blank' rel='noopener'>github.com/ggrit/OSCP</a>.
+  </p>
+
+  {notes.length === 0 ? (
+    <p>No notes found. Run <code>pnpm oscp:sync</code> to fetch the vault.</p>
+  ) : (
+    <>
+      <OscpTree nodes={topLevelNotes} />
+      {sections.map((section) => (
+        <section>
+          <h2>
+            {section.note ? <a href={`/oscp/${section.note.id}/`}>{section.name}</a> : section.name}
+          </h2>
+          <OscpTree nodes={section.children} />
+        </section>
+      ))}
+    </>
+  )}
+</BaseLayout>
+
+<style>
+  .intro {
+    margin-block-end: 2em;
+  }
+
+  section {
+    margin-block-start: 2em;
+  }
+
+  h2 {
+    margin-block-end: 0.5em;
+    font-size: 1em;
+  }
+
+  section > :global(ul) {
+    padding-inline-start: 0;
+  }
+</style>
