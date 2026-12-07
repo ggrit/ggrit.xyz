@@ -22,3 +22,14 @@ export const LINKS: { label: string; labelZh?: string; href: string }[] = [
   { label: 'GitHub', href: 'https://github.com/ggrit' },
   { label: 'Links', labelZh: '友链', href: '/links/' },
 ];
+
+// Order of the OSCP sections on /oscp/. Names as the vault folders, without emoji.
+// Sections not listed here go last, alphabetically.
+export const OSCP_SECTION_ORDER: string[] = [
+  'Network Services',
+  'Web Methodology',
+  'Pre-exploitation',
+  'Post-exploitation',
+  'Lateral Movement',
+  'Active Directory',
+];

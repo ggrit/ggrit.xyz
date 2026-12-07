@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { OSCP_SECTION_ORDER } from '@/consts';
 import { OSCP_DIR, oscpTitleFromPath, stripEmoji } from './oscp';
 
 export type OscpEntry = CollectionEntry<'oscp'>;
@@ -24,7 +25,18 @@ function vaultPath(entry: OscpEntry): string {
 
 const ORDER = ['Index', 'Playbook', 'Checklist'];
 
-function compareNames(a: string, b: string): number {
+const SECTION_ORDER = OSCP_SECTION_ORDER.map((name) => name.toLowerCase());
+
+function sectionRank(name: string): number {
+  const i = SECTION_ORDER.indexOf(stripEmoji(name).toLowerCase());
+  return i === -1 ? SECTION_ORDER.length : i;
+}
+
+function compareNames(a: string, b: string, depth = 1): number {
+  if (depth === 0) {
+    const diff = sectionRank(a) - sectionRank(b);
+    if (diff !== 0) return diff;
+  }
   const ia = ORDER.indexOf(a);
   const ib = ORDER.indexOf(b);
   if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
@@ -47,7 +59,7 @@ export async function getOscpNotes(): Promise<OscpNote[]> {
           const aIsFile = i === pa.length - 1;
           const bIsFile = i === pb.length - 1;
           if (aIsFile !== bIsFile) return aIsFile ? -1 : 1;
-          return compareNames(pa[i], pb[i]);
+          return compareNames(pa[i], pb[i], i);
         }
       }
       return pa.length - pb.length;
