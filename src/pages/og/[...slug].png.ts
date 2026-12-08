@@ -13,7 +13,7 @@ export const getStaticPaths = (async () => {
   return [
     { params: { slug: 'index' }, props: { title: SITE_DESCRIPTION } },
     { params: { slug: 'notes' }, props: { title: 'Notes' } },
-    { params: { slug: 'links' }, props: { title: 'Links' } },
+    { params: { slug: 'contact' }, props: { title: 'Contact' } },
     { params: { slug: 'oscp' }, props: { title: 'OSCP: Tactics, Techniques & Procedures' } },
     ...notes
       .filter((note) => !/[^\x00-\x7F]/.test(note.data.title))

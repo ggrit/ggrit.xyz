@@ -4,7 +4,7 @@ import { LINKS } from '@/consts';
 
 <footer>
   <span>
-    [↗]: {LINKS.map(({ label, labelZh, href }) => {
+    [↗]: {LINKS.map(({ label, labelZh, href }, i) => {
       const isExternal = href.startsWith('http');
       return (
         <>
@@ -17,10 +17,10 @@ import { LINKS } from '@/consts';
             ) : (
               label
             )}
-          </a>,{' '}
+          </a>{i < LINKS.length - 1 && ', '}
         </>
       );
-    })}<a target='_blank' href='/rss.xml'>RSS</a>
+    })}
   </span>
 </footer>
 

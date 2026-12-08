@@ -20,8 +20,15 @@ export const PORTRAIT: { light: string; dark?: string } | undefined = {
 export const LINKS: { label: string; labelZh?: string; href: string }[] = [
   { label: 'OSCP', href: '/oscp/' },
   { label: 'GitHub', href: 'https://github.com/ggrit' },
-  { label: 'Links', labelZh: '友链', href: '/links/' },
+  { label: 'Contact', href: '/contact/' },
 ];
+
+// Contact details shown on /contact/. When pgpFingerprint is set, put the
+// armored public key in public/pgp.asc and the PGP section appears.
+export const CONTACT: { email: string; pgpFingerprint?: string } = {
+  email: 'contact@ggrit.xyz',
+  pgpFingerprint: 'D77E849E79B08F324EFC755465262683D9E10B51',
+};
 
 // Order of the OSCP sections on /oscp/. Names as the vault folders, without emoji.
 // Sections not listed here go last, alphabetically.
