@@ -1,0 +1,60 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import NoteHeader from '@/components/NoteHeader.astro';
+import { CONTACT } from '@/consts';
+
+// Show the fingerprint in groups of four characters, as gpg does.
+const fingerprint = CONTACT.pgpFingerprint.replace(/\s+/g, '').toUpperCase().match(/.{1,4}/g)?.join(' ') ?? '';
+---
+
+<BaseLayout headProps={{ title: 'Contact', description: 'How to reach me, with PGP encryption.', image: '/og/contact.png' }}>
+  <NoteHeader title='Contact' />
+
+  <p>
+    The best way to reach me is by email: <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+  </p>
+
+  <p>
+    For anything sensitive, such as a vulnerability report, please encrypt your message with my PGP key.
+  </p>
+
+  <ul>
+    <li><code>Key</code>: <a href='/pgp.asc'>/pgp.asc</a></li>
+    <li><code>Fingerprint</code>: <code>{fingerprint}</code></li>
+  </ul>
+
+  <pre><code>curl -s https://ggrit.xyz/pgp.asc | gpg --import</code></pre>
+</BaseLayout>
+
+<style>
+  p {
+    margin-block: 1em;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.4em;
+    padding-inline-start: 1.5em;
+  }
+
+  code {
+    padding: 0.2rem 0.33rem;
+    margin-inline: -0.125em;
+    font-family: inherit;
+    font-size: 0.85em;
+    background-color: var(--theme-code-block);
+    overflow-wrap: anywhere;
+  }
+
+  pre {
+    margin-block: 1.25em;
+    padding: 1.25rem;
+    overflow: auto hidden;
+    font-family: inherit;
+    background-color: var(--theme-code-block);
+  }
+
+  pre > code {
+    all: unset;
+  }
+</style>

@@ -20,8 +20,14 @@ export const PORTRAIT: { light: string; dark?: string } | undefined = {
 export const LINKS: { label: string; labelZh?: string; href: string }[] = [
   { label: 'OSCP', href: '/oscp/' },
   { label: 'GitHub', href: 'https://github.com/ggrit' },
-  { label: 'Links', labelZh: '友链', href: '/links/' },
+  { label: 'Contact', href: '/contact/' },
 ];
+
+// Contact details shown on /contact/. The armored public key lives in public/pgp.asc.
+export const CONTACT = {
+  email: 'TODO@ggrit.xyz',
+  pgpFingerprint: 'TODO',
+};
 
 // Order of the OSCP sections on /oscp/. Names as the vault folders, without emoji.
 // Sections not listed here go last, alphabetically.
