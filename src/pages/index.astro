@@ -5,12 +5,20 @@ import Notes from '@/components/Notes.astro';
 import Intro from '@/components/Intro.astro';
 import Footer from '@/components/Footer.astro';
 import { SITE_TITLE } from '@/consts';
+import { getNotes } from '@/lib/notes';
+
+// The Notes section shows only once there is at least one published note.
+const hasNotes = (await getNotes()).length > 0;
 ---
 
 <BaseLayout title={SITE_TITLE} headProps={{ image: '/og/index.png' }}>
   <Intro />
-  <h2>Notes:</h2>
-  <Notes />
+  {hasNotes && (
+    <>
+      <h2>Notes:</h2>
+      <Notes />
+    </>
+  )}
 
   <Footer slot='footer' />
 </BaseLayout>
