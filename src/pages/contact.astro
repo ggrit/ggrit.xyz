@@ -7,7 +7,7 @@ import { CONTACT } from '@/consts';
 const fingerprint = (CONTACT.pgpFingerprint ?? '').replace(/\s+/g, '').toUpperCase().match(/.{1,4}/g)?.join(' ') ?? '';
 ---
 
-<BaseLayout headProps={{ title: 'Contact', description: 'How to reach me.', image: '/og/contact.png' }}>
+<BaseLayout headProps={{ title: 'Contact', description: 'How to reach me, with PGP encryption.', image: '/og/contact.png' }}>
   <NoteHeader title='Contact' />
 
   <p>

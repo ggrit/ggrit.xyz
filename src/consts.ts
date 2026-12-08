@@ -27,6 +27,7 @@ export const LINKS: { label: string; labelZh?: string; href: string }[] = [
 // armored public key in public/pgp.asc and the PGP section appears.
 export const CONTACT: { email: string; pgpFingerprint?: string } = {
   email: 'contact@ggrit.xyz',
+  pgpFingerprint: 'D77E849E79B08F324EFC755465262683D9E10B51',
 };
 
 // Order of the OSCP sections on /oscp/. Names as the vault folders, without emoji.
