@@ -23,10 +23,10 @@ export const LINKS: { label: string; labelZh?: string; href: string }[] = [
   { label: 'Contact', href: '/contact/' },
 ];
 
-// Contact details shown on /contact/. The armored public key lives in public/pgp.asc.
-export const CONTACT = {
-  email: 'TODO@ggrit.xyz',
-  pgpFingerprint: 'TODO',
+// Contact details shown on /contact/. When pgpFingerprint is set, put the
+// armored public key in public/pgp.asc and the PGP section appears.
+export const CONTACT: { email: string; pgpFingerprint?: string } = {
+  email: 'contact@ggrit.xyz',
 };
 
 // Order of the OSCP sections on /oscp/. Names as the vault folders, without emoji.
