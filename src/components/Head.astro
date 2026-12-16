@@ -1,6 +1,7 @@
 ---
 import '@/styles/global.css';
 import { GOATCOUNTER_CODE, SITE_DESCRIPTION, SITE_HOME_TITLE, SITE_TITLE } from '@/consts';
+import { markdownPathFor } from '@/lib/llms';
 
 export interface Props {
   title?: string;
@@ -35,6 +36,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const imageURL = new URL(image, Astro.site);
 // Generated cards (/og/*.png) are 1200x630; other images keep their own size.
 const isGeneratedCard = image.startsWith('/og/');
+// Plain-Markdown twin of this page, for LLMs and AI assistants.
+const markdownPath = noindex ? undefined : markdownPathFor(Astro.url.pathname);
 const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
 // Count visits only on the production build, never in `pnpm dev`.
@@ -225,6 +228,10 @@ const analyticsEndpoint =
 
   <!-- Sitemap -->
   <link rel="sitemap" href="/sitemap-index.xml" />
+
+  <!-- Machine-readable versions for LLMs (llmstxt.org) -->
+  {markdownPath && <link rel="alternate" type="text/markdown" href={markdownPath} />}
+  <link rel="help" type="text/plain" href="/llms.txt" title="llms.txt" />
 
   <!-- Open Graph -->
   <meta property="og:type" content={type} />
