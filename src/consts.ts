@@ -44,4 +44,4 @@ export const OSCP_SECTION_ORDER: string[] = [
 // Visit statistics with GoatCounter (https://www.goatcounter.com): no cookies,
 // no personal data stored. Set this to the site code chosen at sign-up
 // (the "xxx" in xxx.goatcounter.com). Empty = no tracking script.
-export const GOATCOUNTER_CODE = '';
+export const GOATCOUNTER_CODE = 'ggrit';
