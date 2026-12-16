@@ -1,6 +1,6 @@
 ---
 import '@/styles/global.css';
-import { SITE_DESCRIPTION, SITE_TITLE } from '@/consts';
+import { GOATCOUNTER_CODE, SITE_DESCRIPTION, SITE_TITLE } from '@/consts';
 
 export interface Props {
   title?: string;
@@ -19,6 +19,12 @@ const {
 
 const pageTitle = titleEn ?? title;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+
+// Count visits only on the production build, never in `pnpm dev`.
+const analyticsEndpoint =
+  import.meta.env.PROD && GOATCOUNTER_CODE
+    ? `https://${GOATCOUNTER_CODE}.goatcounter.com/count`
+    : undefined;
 ---
 
 <head>
@@ -219,4 +225,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     name="twitter:card"
     content={image ? 'summary_large_image' : 'summary'}
   />
+
+  <!-- Visit statistics (GoatCounter, cookie-free) -->
+  {analyticsEndpoint && (
+    <script
+      is:inline
+      async
+      data-goatcounter={analyticsEndpoint}
+      src="https://gc.zgo.at/count.js"
+    ></script>
+  )}
 </head>
