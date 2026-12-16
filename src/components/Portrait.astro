@@ -1,6 +1,6 @@
 ---
 import DitheredImage from '@/components/DitheredImage.astro';
-import { SITE_TITLE } from '@/consts';
+import { AUTHOR } from '@/consts';
 
 export interface Props {
   light: string;
@@ -11,7 +11,7 @@ const { light, dark } = Astro.props;
 ---
 
 <a href='/'>
-  <DitheredImage {light} {dark} alt={SITE_TITLE} width={96} height={96} loading='eager' />
+  <DitheredImage {light} {dark} alt={`${AUTHOR.name} (${AUTHOR.alternateName})`} width={96} height={96} loading='eager' />
 </a>
 
 <style>

@@ -9,13 +9,14 @@ import {
   type OscpNote,
   type OscpTreeNode,
 } from '@/lib/oscp-collection';
+import { articleJsonLd, breadcrumbJsonLd, descriptionFromMarkdown } from '@/lib/seo';
 
 export async function getStaticPaths() {
   const notes = await getOscpNotes();
   const tree = buildOscpTree(notes);
   return notes.map((note) => ({
     params: { slug: note.id },
-    props: { note, tree, breadcrumbs: oscpBreadcrumbs(note, notes) },
+    props: { note, tree, breadcrumbs: oscpBreadcrumbs(note, notes), notes },
   }));
 }
 
@@ -23,13 +24,48 @@ interface Props {
   note: OscpNote;
   tree: OscpTreeNode;
   breadcrumbs: { label: string; href?: string }[];
+  notes: OscpNote[];
 }
 
-const { note, tree, breadcrumbs } = Astro.props;
+const { note, tree, breadcrumbs, notes } = Astro.props;
 const { Content, headings } = await render(note.entry);
+
+// Section names make duplicate titles unique ("SSH · Lateral Movement" vs
+// "SSH · Network Services") in search results.
+// When two notes of a section share a name (Linux and Windows "Manual
+// Enumeration"), the parent folder is added too.
+const section = breadcrumbs[0]?.label;
+const sameName = notes.filter(
+  (other) => other.title === note.title && oscpBreadcrumbs(other, notes)[0]?.label === section,
+);
+const context = [sameName.length > 1 ? breadcrumbs.at(-1)?.label : undefined, section].filter(
+  (label, i, all): label is string => Boolean(label) && label !== note.title && all.indexOf(label) === i,
+);
+const pageTitle = [note.title, ...context].join(' · ');
+const pageTitleWithSuffix = `${pageTitle} · OSCP Notes`;
+const description =
+  descriptionFromMarkdown(note.entry.body) ??
+  `${note.title}: practical OSCP notes with commands, techniques and procedures${section && section !== note.title ? ` for ${section}` : ''}.`;
+const image = /[^\x00-\x7F]/.test(note.title) ? '/og/oscp.png' : `/og/oscp/${note.id}.png`;
+const path = `/oscp/${note.id}/`;
+const jsonLd = [
+  articleJsonLd({ title: pageTitle, description, path, image, section }),
+  breadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'OSCP', path: '/oscp/' },
+    ...breadcrumbs.filter((crumb) => crumb.href).map((crumb) => ({ name: crumb.label, path: crumb.href! })),
+    { name: note.title, path },
+  ]),
+];
 ---
 
-<NoteLayout frontmatter={{ title: note.title }} image='/og/oscp.png' {headings}>
+<NoteLayout
+  frontmatter={{ title: note.title, description }}
+  headTitle={pageTitleWithSuffix}
+  {image}
+  {jsonLd}
+  {headings}
+>
   <nav class='breadcrumbs' aria-label='Breadcrumb'>
     <a href='/oscp/'>OSCP</a>
     {breadcrumbs.map((crumb) => (

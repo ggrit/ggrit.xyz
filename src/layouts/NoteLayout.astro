@@ -1,6 +1,7 @@
 ---
 import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
+import type { Props as HeadProps } from '@/components/Head.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
 import NoteHeader from '@/components/NoteHeader.astro';
@@ -14,6 +15,9 @@ export interface Props {
   titleZh?: string;
   titleEn?: string;
   image?: string;
+  jsonLd?: HeadProps['jsonLd'];
+  /** Title for <title> and link previews when it differs from the visible heading. */
+  headTitle?: string;
   headings?: MarkdownHeading[];
   headingsZh?: MarkdownHeading[];
   headingsEn?: MarkdownHeading[];
@@ -26,6 +30,8 @@ const {
   titleZh,
   titleEn,
   image,
+  jsonLd,
+  headTitle,
   headings = [],
   headingsZh,
   headingsEn,
@@ -34,7 +40,7 @@ const {
 } = Astro.props;
 ---
 
-<BaseLayout headProps={{ title, titleZh, titleEn, description, image }}>
+<BaseLayout headProps={{ title: headTitle ?? title, titleZh, titleEn: headTitle ?? titleEn, description, image, jsonLd, type: 'article' }}>
   <NoteHeader {title} {titleZh} {titleEn} {pubDate} {updatedDate} />
 
   <slot name='aside' />

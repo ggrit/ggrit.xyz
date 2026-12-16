@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import NoteHeader from '@/components/NoteHeader.astro';
 import OscpTree from '@/components/oscp/OscpTree.astro';
 import { buildOscpTree, getOscpNotes } from '@/lib/oscp-collection';
+import { breadcrumbJsonLd } from '@/lib/seo';
 
 const notes = await getOscpNotes();
 const tree = buildOscpTree(notes);
@@ -14,7 +15,27 @@ const description =
   'A practical knowledge base of penetration testing techniques, methodologies and procedures, focused on OSCP+ preparation.';
 ---
 
-<BaseLayout headProps={{ title, description, image: '/og/oscp.png' }}>
+<BaseLayout headProps={{
+  title: 'OSCP Notes: Tactics, Techniques & Procedures',
+  description,
+  image: '/og/oscp.png',
+  jsonLd: [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: title,
+      description,
+      url: 'https://ggrit.xyz/oscp/',
+      inLanguage: 'en',
+      author: { '@id': 'https://ggrit.xyz/#person' },
+      isPartOf: { '@id': 'https://ggrit.xyz/#website' },
+    },
+    breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'OSCP', path: '/oscp/' },
+    ]),
+  ],
+}}>
   <NoteHeader {title} />
 
   <p class='intro'>

@@ -1,7 +1,17 @@
 export const SITE_TITLE = 'GGRIT';
 
 export const SITE_DESCRIPTION =
-  'Independent security research, projects, tools, and technical knowledge by Giovanni Gritti.';
+  'Offensive security research, OSCP notes, penetration testing techniques and tools by Giovanni Gritti (ggrit).';
+
+// <title> of the home page; every other page is "Page · GGRIT".
+export const SITE_HOME_TITLE = 'Giovanni Gritti (ggrit) · Offensive Security';
+
+// Author identity, used for structured data (schema.org Person).
+export const AUTHOR = {
+  name: 'Giovanni Gritti',
+  alternateName: 'ggrit',
+  sameAs: ['https://github.com/ggrit'],
+};
 
 // Legacy Chinese description.
 // We will update the language configuration separately.
