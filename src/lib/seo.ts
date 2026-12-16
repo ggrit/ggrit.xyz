@@ -11,7 +11,6 @@ export function personJsonLd(): Record<string, unknown> {
     '@type': 'Person',
     '@id': PERSON_ID,
     name: AUTHOR.name,
-    alternateName: AUTHOR.alternateName,
     url: `${SITE_URL}/`,
     image: `${SITE_URL}/favicon.png`,
     email: `mailto:${CONTACT.email}`,

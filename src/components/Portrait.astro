@@ -11,7 +11,7 @@ const { light, dark } = Astro.props;
 ---
 
 <a href='/'>
-  <DitheredImage {light} {dark} alt={`${AUTHOR.name} (${AUTHOR.alternateName})`} width={96} height={96} loading='eager' />
+  <DitheredImage {light} {dark} alt={AUTHOR.name} width={96} height={96} loading='eager' />
 </a>
 
 <style>

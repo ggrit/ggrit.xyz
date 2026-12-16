@@ -1,15 +1,14 @@
 export const SITE_TITLE = 'GGRIT';
 
 export const SITE_DESCRIPTION =
-  'Offensive security research, OSCP notes, penetration testing techniques and tools by Giovanni Gritti (ggrit).';
+  'Offensive security research, OSCP notes, penetration testing techniques and tools by ggrit.';
 
 // <title> of the home page; every other page is "Page · GGRIT".
-export const SITE_HOME_TITLE = 'Giovanni Gritti (ggrit) · Offensive Security';
+export const SITE_HOME_TITLE = 'ggrit · Offensive Security';
 
 // Author identity, used for structured data (schema.org Person).
 export const AUTHOR = {
-  name: 'Giovanni Gritti',
-  alternateName: 'ggrit',
+  name: 'ggrit',
   sameAs: ['https://github.com/ggrit'],
 };
 
