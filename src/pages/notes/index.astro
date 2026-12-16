@@ -8,7 +8,7 @@ import { getNotes } from '@/lib/notes';
 const hasNotes = (await getNotes()).length > 0;
 ---
 
-<BaseLayout headProps={{ title: 'Notes', titleZh: '笔记', titleEn: 'Notes', image: '/og/notes.png' }}>
+<BaseLayout headProps={{ title: 'Notes', titleZh: '笔记', titleEn: 'Notes', image: '/og/notes.png', noindex: !hasNotes }}>
   <NoteHeader title='Notes' titleZh='笔记' titleEn='Notes' />
   {hasNotes ? <Notes /> : <p>No notes yet.</p>}
 </BaseLayout>

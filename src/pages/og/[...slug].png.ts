@@ -5,11 +5,13 @@ import sharp from 'sharp';
 
 import { SITE_DESCRIPTION, SITE_TITLE } from '@/consts';
 import { getNotes } from '@/lib/notes';
+import { getOscpNotes, oscpBreadcrumbs } from '@/lib/oscp-collection';
 
 const font = await readFile('public/fonts/IBMPlexMono-Regular.woff2');
 
 export const getStaticPaths = (async () => {
   const notes = await getNotes();
+  const oscpNotes = await getOscpNotes();
   return [
     { params: { slug: 'index' }, props: { title: SITE_DESCRIPTION } },
     { params: { slug: 'notes' }, props: { title: 'Notes' } },
@@ -21,6 +23,18 @@ export const getStaticPaths = (async () => {
         params: { slug: note.id },
         props: { title: note.data.title },
       })),
+    ...oscpNotes
+      .filter((note) => !/[^\x00-\x7F]/.test(note.title))
+      .map((note) => {
+        const section = oscpBreadcrumbs(note, oscpNotes)[0]?.label;
+        return {
+          params: { slug: `oscp/${note.id}` },
+          props: {
+            title: note.title,
+            footer: section && section !== note.title ? `${SITE_TITLE} · OSCP · ${section}` : `${SITE_TITLE} · OSCP`,
+          },
+        };
+      }),
   ];
 }) satisfies GetStaticPaths;
 
@@ -43,7 +57,7 @@ export const GET: APIRoute = async ({ props }) => {
         },
         children: [
           { type: 'div', props: { style: { fontSize: 64, lineHeight: 1.25 }, children: props.title } },
-          { type: 'div', props: { style: { fontSize: 28, color: '#aaa597' }, children: SITE_TITLE } },
+          { type: 'div', props: { style: { fontSize: 28, color: '#aaa597' }, children: props.footer ?? SITE_TITLE } },
         ],
       },
     },

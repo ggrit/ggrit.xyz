@@ -6,12 +6,13 @@ import Intro from '@/components/Intro.astro';
 import Footer from '@/components/Footer.astro';
 import { SITE_TITLE } from '@/consts';
 import { getNotes } from '@/lib/notes';
+import { personJsonLd, websiteJsonLd } from '@/lib/seo';
 
 // The Notes section shows only once there is at least one published note.
 const hasNotes = (await getNotes()).length > 0;
 ---
 
-<BaseLayout title={SITE_TITLE} headProps={{ image: '/og/index.png' }}>
+<BaseLayout title={SITE_TITLE} headProps={{ image: '/og/index.png', jsonLd: [websiteJsonLd(), personJsonLd()] }}>
   <Intro />
   {hasNotes && (
     <>
