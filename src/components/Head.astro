@@ -1,6 +1,6 @@
 ---
 import '@/styles/global.css';
-import { GOATCOUNTER_CODE, SITE_DESCRIPTION, SITE_HOME_TITLE, SITE_TITLE } from '@/consts';
+import { AUTHOR, GOATCOUNTER_CODE, SITE_DESCRIPTION, SITE_HOME_TITLE, SITE_TITLE } from '@/consts';
 import { markdownPathFor } from '@/lib/llms';
 
 export interface Props {
@@ -224,7 +224,7 @@ const analyticsEndpoint =
   ) : (
     <link rel="canonical" href={canonicalURL} />
   )}
-  <meta name="author" content="Giovanni Gritti" />
+  <meta name="author" content={AUTHOR.name} />
 
   <!-- Sitemap -->
   <link rel="sitemap" href="/sitemap-index.xml" />

@@ -1,6 +1,6 @@
 # ggrit.xyz
 
-Source of **[ggrit.xyz](https://ggrit.xyz)**, the offensive security portfolio of Giovanni Gritti (ggrit): penetration testing notes, techniques and tools, with my OSCP notes built right into the site.
+Source of **[ggrit.xyz](https://ggrit.xyz)**, the offensive security portfolio of ggrit: penetration testing notes, techniques and tools, with my OSCP notes built right into the site.
 
 ## Sections
 

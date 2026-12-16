@@ -3,7 +3,7 @@
 // The OSCP vault is Obsidian-flavoured, so wikilinks, relative links and
 // callouts are rewritten into standard Markdown with absolute URLs.
 import { posix } from 'node:path';
-import { AUTHOR, CONTACT, SITE_DESCRIPTION, SITE_URL } from '@/consts';
+import { AUTHOR, CONTACT, SITE_DESCRIPTION, SITE_HOME_TITLE, SITE_URL } from '@/consts';
 import { oscpBreadcrumbs, type OscpNote } from './oscp-collection';
 import { resolveOscpLink, stripEmoji } from './oscp';
 import { descriptionFromMarkdown } from './seo';
@@ -112,7 +112,7 @@ export function oscpNoteMarkdown(note: OscpNote, notes: OscpNote[]): string {
   const meta = [
     `- URL: ${url}`,
     `- Section: ${['OSCP', ...section].join(' / ')}`,
-    `- Author: ${AUTHOR.name} (${AUTHOR.alternateName})`,
+    `- Author: ${AUTHOR.name}`,
   ];
   const body = cleanMarkdown(note.entry.body ?? '', note.path, note.id);
   return `# ${note.title}\n\n> ${oscpDescription(note)}\n\n${meta.join('\n')}\n\n${body}\n`;
@@ -139,7 +139,7 @@ export function oscpIndexMarkdown(notes: OscpNote[], linkTo: 'md' | 'html' = 'md
 
 export function homeMarkdown(intro: string): string {
   return [
-    `# ${AUTHOR.name} (${AUTHOR.alternateName}) · Offensive Security`,
+    `# ${SITE_HOME_TITLE}`,
     `> ${SITE_DESCRIPTION}`,
     cleanMarkdown(intro),
     `## Links\n\n- [OSCP notes](${absoluteUrl('/oscp/')})\n- [Contact](${absoluteUrl('/contact/')})\n${AUTHOR.sameAs
@@ -172,7 +172,7 @@ export function noteMarkdown(note: NoteEntry): string {
     `- URL: ${absoluteUrl(`/notes/${note.id}/`)}`,
     `- Published: ${note.data.pubDate.toISOString().slice(0, 10)}`,
     ...(note.data.updatedDate ? [`- Updated: ${note.data.updatedDate.toISOString().slice(0, 10)}`] : []),
-    `- Author: ${AUTHOR.name} (${AUTHOR.alternateName})`,
+    `- Author: ${AUTHOR.name}`,
   ];
   // MDX imports and components carry no content for a reader.
   const body = cleanMarkdown((note.body ?? '').replace(/^(import|export)\s.*$/gm, ''));
